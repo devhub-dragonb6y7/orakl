@@ -5,26 +5,11 @@ on:
     branches-ignore:
       - "master"
     paths:
-      - "core/src/cli/orakl-cli/**"
+      - "cli/**"
 
 jobs:
-  build:
+  build-publish:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with:
-          node-version: "18.12"
-      - name: Install dependencies
-        run: yarn --cwd . install
-        working-directory: ./core/src/cli/orakl-cli
-      - name: Build package
-        run: yarn --cwd . build
-        working-directory: ./core/src/cli/orakl-cli
-
-  publish:
-    runs-on: ubuntu-latest
-    needs: build
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3
@@ -33,17 +18,26 @@ jobs:
           registry-url: "https://registry.npmjs.org"
           scope: "@bisonai"
           always-auth: true
+      - name: Install dependencies
+        run: yarn --cwd . install
+        working-directory: ./cli
+      - name: Run lint
+        run: yarn --cwd . lint
+        working-directory: ./cli
+      - name: Build package
+        run: yarn --cwd . build
+        working-directory: ./cli
       - name: Extract version from package.json
         uses: sergeysova/jq-action@v2
         id: packageJsonVersion
         with:
-          cmd: "jq .version ./core/src/cli/orakl-cli/package.json -r"
+          cmd: "jq .version ./cli/package.json -r"
       - name: Extract version from the latest published package
         id: npmPackageVersion
         run: echo "VERSION=`npm view @bisonai/orakl-cli version`" >> $GITHUB_OUTPUT
       - name: Publish package
         if: steps.packageJsonVersion.outputs.value != steps.npmPackageVersion.outputs.VERSION
         run: yarn publish --new-version ${{ steps.packageJsonVersion.outputs.value }} --access public
-        working-directory: ./core/src/cli/orakl-cli
+        working-directory: ./cli
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
