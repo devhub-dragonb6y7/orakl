@@ -15,6 +15,7 @@ describe('ListenerService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [ListenerService, ServiceService, ChainService, PrismaService]
     }).compile()
+
     chain = module.get<ChainService>(ChainService)
     service = module.get<ServiceService>(ServiceService)
     listener = module.get<ListenerService>(ListenerService)
@@ -37,6 +38,7 @@ describe('ListenerService', () => {
     // Service
     const serviceObj = await service.create({ name: 'listener-test-service' })
 
+    // Listener
     const listenerObj = await listener.create({
       address: '0x',
       eventName: 'TestEventName',
