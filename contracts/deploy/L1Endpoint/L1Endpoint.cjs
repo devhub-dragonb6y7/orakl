@@ -14,7 +14,11 @@ const func = async function (hre) {
       console.log('deploy')
       const deployConfig = config.deploy
       const l1Endpoint = await deploy('L1Endpoint', {
-        args: [deployConfig.vrfCoordinator, deployConfig.registry],
+        args: [
+          deployConfig.registry,
+          deployConfig.vrfCoordinator,
+          deployConfig.requestResponseCoordinator
+        ],
         from: deployer,
         log: true
       })
