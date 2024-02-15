@@ -52,16 +52,16 @@ jobs:
           go-version: "1.21.5"
           check-latest: true
           cache-dependency-path: |
-            ./go-api/go.sum
+            ./api/go.sum
 
       - name: Install golang-migrate
         run: |
           curl -L https://github.com/golang-migrate/migrate/releases/download/v4.17.0/migrate.linux-amd64.tar.gz | tar xvz
           sudo mv ./migrate /usr/bin
 
-      - name: Install goapi dependencies
+      - name: Install api dependencies
         run: |
-          cd ./go-api
+          cd ./api
           go mod tidy
 
       - name: Delegator db migrate
@@ -71,7 +71,7 @@ jobs:
 
       - name: Api db migrate
         run: |
-          cd ./go-api
+          cd ./api
           migrate -database "postgresql://postgres:postgres@localhost:5432/orakl-test?search_path=public&sslmode=disable" -verbose -path ./migrations up
 
       - name: Run delegator
@@ -83,7 +83,7 @@ jobs:
 
       - name: Run api
         run: |
-          cd ./go-api
+          cd ./api
           go run main.go &
         env:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/orakl-test?search_path=public"
