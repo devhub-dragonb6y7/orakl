@@ -1,4 +1,4 @@
-name: "orakl node test"
+name: "miko node test"
 
 on:
   push:
@@ -25,6 +25,8 @@ on:
       - "!node/cmd/delegator/**"
       - "!node/cmd/api/**"
       - "!node/cmd/sentinel/**"
+      - "!node/cmd/reporter/**"
+      - "!node/pkg/reporter/**"
   workflow_dispatch:
 
 jobs:
